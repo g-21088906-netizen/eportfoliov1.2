@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Agihan Tugas Guru — Pentadbiran · Kurikulum · HEM · Kokurikulum</title>
+<style>
+:root{
+--bg:#f6f9ff; --card:#ffffff; --ink:#0b1b2b; --muted:#667085; --line:#e6eef8;
+--accent:#2563eb; --accent2:#16a34a; --warn:#f59e0b; --danger:#ef4444; --chip:#eef2ff;
+--radius:14px; --gap:16px; --shadow:0 8px 20px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{display:flex;align-items:center;gap:.8rem;padding:14px 16px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0}
+.sub{color:var(--muted);font-size:12px}
+.container{max-width:1200px;margin:18px auto;padding:0 16px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card h3{margin:0 0 6px;font-size:16px}
+.card .body{padding:14px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi .item{padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.kpi .big{font-weight:700;font-size:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button,select,input,textarea{font:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.good{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+button.warn{background:var(--warn);color:#111;border-color:var(--warn)}
+button.ghost{background:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}
+.badge{display:inline-flex;gap:6px;align-items:center;background:var(--chip);color:#1e2a78;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:12px}
+.table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.table{width:100%;border-collapse:separate;border-spacing:0;table-layout:auto}
+.table th,.table td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.table th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.table td{word-break:break-word}
+.row{display:flex;align-items:center;gap:10px}
+.tag{padding:3px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.tag.cat-Pentadbiran{background:#fff7ed}
+.tag.cat-Kurikulum{background:#eef2ff}
+.tag.cat-HEM{background:#ecfeff}
+.tag.cat-Kokurikulum{background:#f0fdf4}
+.status{font-weight:700}
+.st-green{color:var(--accent2)}
+.st-yellow{color:#b45309}
+.st-red{color:var(--danger)}
+hr.sep{border:0;border-top:1px dashed var(--line);margin:10px 0}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px}
+legend{padding:0 6px;color:var(--muted)}
+small.muted{color:var(--muted)}
+/* modal */
+dialog{border:0;border-radius:16px;max-width:720px;width:calc(100% - 24px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(2,6,23,.4)}
+.dialog-body{padding:14px}
+.flex{display:flex;gap:10px;flex-wrap:wrap}
+.flex > *{flex:1}
+.input{display:flex;flex-direction:column;gap:6px}
+.input input,.input select,.input textarea{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+.code{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;background:#0b1220;color:#dbeafe;border-radius:10px;padding:10px;overflow:auto}
+.footer-note{color:var(--muted);font-size:12px;margin-top:10px}
+@media (max-width:860px){
+.grid{grid-template-columns:1fr}
+.kpi{grid-template-columns:1fr 1fr}
+header h1{font-size:16px}
+.card .body{padding:12px}
+.table th,.table td{padding:8px 6px}
+}
+/* cetak slip */
+@media print{
+body{background:#fff}
+.print-sheet{max-width:780px;margin:0 auto}
+.print-head{border-bottom:2px solid #ddd;margin-bottom:12px;padding-bottom:8px}
+.print-head h2{margin:0}
+.print-small{color:#444}
+.print-table{width:100%;border-collapse:collapse;margin-top:8px}
+.print-table th,.print-table td{border:1px solid #bbb;padding:6px;text-align:left}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Agihan Tugas Guru</h1>
+<div class="sub">Pentadbiran · Kurikulum · HEM · Kokurikulum — Sasaran mata portfolio: 40 (atau 50 jika PdP &lt; 19 waktu)</div>
+</header>
+
+<div class="container">
+<div class="grid">
+<div class="card" style="grid-column: span 12;">
+<div class="body">
+<div class="toolbar">
+<button class="primary" id="btnAddGuru">+ Tambah Guru</button>
+<button class="primary" id="btnAddPortfolio">+ Tambah Portfolio</button>
+<button class="good" id="btnAutoCadang">⚙️ Auto-Cadang</button>
+<button class="ghost" id="btnGuruTemplate">Template Guru CSV</button>
+<button class="ghost" id="btnImportGuru">Import Guru CSV</button>
+<button class="ghost" id="btnPortTemplate">Template Portfolio CSV</button>
+<button class="ghost" id="btnImportPort">Import Portfolio CSV</button>
+<button class="ghost" id="btnSettings">Tetapan Sekolah</button>
+<button class="ghost" id="btnImport">Import JSON</button>
+<button class="ghost" id="btnExport">Export JSON</button>
+<button class="ghost" id="btnCSV">Muat turun CSV Agihan</button>
+<button class="ghost" id="btnReset">Reset Data</button>
+<span class="badge" id="saveState">Data disimpan (Local)</span>
+</div>
+<div class="kpi">
+<div class="item"><div class="big" id="kpiGuru">0</div><div class="sub">Bil. Guru</div></div>
+<div class="item"><div class="big" id="kpiAvg">0</div><div class="sub">Purata Mata Portfolio</div></div>
+<div class="item"><div class="big" id="kpiHVM">0 / 0 / 0</div><div class="sub">Hijau / Kuning / Merah</div></div>
+<div class="item"><div class="big" id="kpiBelum">0</div><div class="sub">Portfolio belum ditugaskan</div></div>
+</div>
+</div>
+</div>
+
+<!-- SENARAI GURU -->
+<div class="card" style="grid-column: span 7;">
+<div class="body">
+<h3>Senarai Guru & Beban</h3>
+<div class="table-wrap">
+<table class="table" id="tblGuru">
+<thead>
+<tr>
+<th>Nama</th><th>Posisi</th><th>Guru Kelas</th><th>PdP (waktu/mg)</th><th>Pemberatan Asas</th><th>Jumlah</th><th>Status</th><th>Tindakan</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<small class="muted">Hijau: 38–42 (normal) atau 48–52 (PdP &lt; 19). “Jumlah” = asas + portfolio.</small>
+</div>
+</div>
+
+<!-- PORTFOLIO -->
+<div class="card" style="grid-column: span 5;">
+<div class="body">
+<div class="row" style="justify-content:space-between;align-items:center">
+<h3>Portfolio (Pentadbiran/Kurikulum/HEM/Kokurikulum)</h3>
+<select id="filterCat">
+<option value="">Semua kategori</option>
+<option>Pentadbiran</option><option>Kurikulum</option><option>HEM</option><option>Kokurikulum</option>
+</select>
+</div>
+<div class="table-wrap">
+<table class="table" id="tblPortfolio">
+<thead>
+<tr>
+<th>Portfolio</th><th>Kategori</th><th>Jenis</th><th>Berat</th><th>Ditugaskan</th><th>Tindakan</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<hr class="sep">
+<div class="row">
+<button id="btnCadangTerpilih" class="good">💡 Cadang calon (pilih baris)</button>
+<button id="btnPadanMass" class="warn">⚡ Isi cepat — padan mengikut kapasiti</button>
+</div>
+<div class="footer-note">Auto-mata mengikut kategori/jenis & kata kunci (Data/Disiplin/Media/TVPSS, SPBT, Kebajikan, PBD dsb.).</div>
+</div>
+</div>
+
+<!-- LOG -->
+<div class="card" style="grid-column: span 12;">
+<div class="body">
+<h3>Log Sistem</h3>
+<pre class="code" id="log"></pre>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODAL: TAMBAH / EDIT GURU -->
+<dialog id="dlgGuru">
+<div class="dialog-body">
+<h3 id="titleGuru">Tambah Guru</h3>
+<div class="flex">
+<div class="input"><label>Nama</label><input id="gNama" placeholder="Contoh: Cikgu Aisyah"></div>
+<div class="input"><label>Posisi</label>
+<select id="gPos">
+<option>Guru Biasa</option>
+<option>Guru Kanan Mata Pelajaran</option>
+<option>GPK Pentadbiran</option>
+<option>GPK Kurikulum</option>
+<option>GPK HEM</option>
+<option>GPK Kokurikulum</option>
+<option>Guru Kaunseling</option>
+<option>Guru Pemulihan</option>
+<option>Guru Prasekolah</option>
+</select>
+</div>
+<div class="input"><label>Guru Kelas?</label>
+<select id="gKelas">
+<option value="Tidak">Tidak</option>
+<option value="Ya">Ya</option>
+</select>
+</div>
+</div>
+<div class="flex">
+<div class="input"><label>PdP (waktu/minggu)</label><input id="gPdP" type="number" min="0" step="1" placeholder="cth: 27"></div>
+<div class="input"><label>Pemberatan asas (auto ikut posisi + guru kelas — boleh ubah)</label>
+<input id="gAsas" type="number" min="0" step="1">
+</div>
+<div class="input"><label>Catatan</label><input id="gCatatan" placeholder="Kemahiran/keutamaan dsb."></div>
+</div>
+<div class="row" style="justify-content:flex-end;margin-top:10px">
+<button onclick="dlgGuru.close()">Batal</button>
+<button class="primary" id="gSave">Simpan</button>
+</div>
+</div>
+</dialog>
+
+<!-- MODAL: TAMBAH / EDIT PORTFOLIO -->
+<dialog id="dlgPort">
+<div class="dialog-body">
+<h3 id="titlePort">Tambah Portfolio</h3>
+<div class="flex">
+<div class="input"><label>Nama Portfolio</label><input id="pNama" placeholder="Contoh: Penyelaras SPBT"></div>
+<div class="input"><label>Kategori</label>
+<select id="pKategori">
+<option>Pentadbiran</option><option>Kurikulum</option><option>HEM</option><option>Kokurikulum</option>
+</select>
+</div>
+</div>
+<div class="flex">
+<div class="input"><label>Jenis / Peranan</label>
+<select id="pJenis">
+<option>Penyelaras</option>
+<option>Setiausaha</option>
+<option>Ketua/Jurutugas Utama</option>
+<option>AJK/Sokongan</option>
+</select>
+</div>
+<div class="input"><label>Pemberatan (mata)</label><input id="pMata" type="number" min="1" step="1"></div>
+<div class="input"><label>Larangan</label>
+<select id="pLarangan">
+<option value="">Tiada</option>
+<option value="Elak Guru Kelas">Elak Guru Kelas</option>
+<option value="Elak GPK">Elak GPK</option>
+</select>
+</div>
+</div>
+<div class="input"><label>Catatan</label><input id="pCatatan" placeholder="Contoh: gabung dengan RMT/KWAMP"></div>
+<div class="row" style="justify-content:space-between;margin-top:10px">
+<button class="ghost" id="pAutoMata">Auto Mata</button>
+<div>
+<button onclick="dlgPort.close()">Batal</button>
+<button class="primary" id="pSave">Simpan</button>
+</div>
+</div>
+</div>
+</dialog>
+
+<!-- MODAL: CALON CADANGAN -->
+<dialog id="dlgCadang">
+<div class="dialog-body">
+<h3>Cadangan Calon</h3>
+<div id="cadangList"></div>
+<div class="row" style="justify-content:flex-end;margin-top:10px">
+<button onclick="dlgCadang.close()">Tutup</button>
+</div>
+</div>
+</dialog>
+
+<!-- MODAL: TETAPAN SEKOLAH -->
+<dialog id="dlgSet">
+<div class="dialog-body">
+<h3>Tetapan Sekolah</h3>
+<div class="flex">
+<div class="input"><label>Nama Sekolah</label><input id="sNama"></div>
+<div class="input"><label>Alamat Ringkas</label><input id="sAlamat"></div>
+</div>
+<div class="flex">
+<div class="input"><label>Nama Guru Besar</label><input id="sGB"></div>
+<div class="input"><label>Tarikh Lantikan (surat)</label><input id="sTarikh" type="date"></div>
+</div>
+<div class="row" style="justify-content:flex-end;margin-top:10px">
+<button onclick="dlgSet.close()">Batal</button>
+<button class="primary" id="sSave">Simpan</button>
+</div>
+</div>
+</dialog>
+
+<script>
+/* ===== Konfigurasi sasaran mata ===== */
+// Normal: target 40 (hijau 38–42). PdP < 19: target 50 (hijau 48–52).
+const TARGET_NORMAL = 40, TARGET_LOW_PDP = 50, TOL = 2;
+
+const POS_BASE = {
+"Guru Biasa": 0,
+"Guru Kanan Mata Pelajaran": 4,
+"GPK Pentadbiran": 10,
+"GPK Kurikulum": 10,
+"GPK HEM": 10,
+"GPK Kokurikulum": 10,
+"Guru Kaunseling": 8,
+"Guru Pemulihan": 8,
+"Guru Prasekolah": 10
+};
+const JENIS_DEFAULT_WEIGHT = {"Penyelaras":12,"Setiausaha":10,"Ketua/Jurutugas Utama":8,"AJK/Sokongan":5};
+const HOT_NAMES = /Setiausaha|Penyelaras|Disiplin|Data|Media|TVPSS/i;
+
+let DB = { guru: [], portfolio: [], tugasan: [], settings:{
+sekolah:"Sekolah Kebangsaan Chicha Menyabong",
+alamat:"Kota Bharu, Kelantan",
+gb:"Muhd Ismahawaii bin Ismail",
+tarikh: new Date().toISOString().slice(0,10)
+}};
+
+const el = s => document.querySelector(s);
+const els = s => [...document.querySelectorAll(s)];
+const log = (msg)=>{ const t=el('#log'); t.textContent += msg + "\n"; t.scrollTop = t.scrollHeight; };
+const save = ()=>{ localStorage.setItem('agihanDB', JSON.stringify(DB)); el('#saveState').textContent="Disimpan ✓"; };
+const load = ()=>{
+const raw = localStorage.getItem('agihanDB');
+if(raw){ DB = JSON.parse(raw); }
+else seed();
+};
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+/* ===== Seed contoh ===== */
+function seed(){
+DB.guru = [
+{id:uid(), nama:"Cikgu Aisyah", posisi:"Guru Biasa", guruKelas:"Ya", asas:15, pdp:27, catatan:"BM, dokumentasi"},
+{id:uid(), nama:"Cikgu Faris", posisi:"Guru Biasa", guruKelas:"Tidak", asas:0, pdp:24, catatan:"ICT/TVPSS"},
+{id:uid(), nama:"Pn. Zurina", posisi:"GPK HEM", guruKelas:"Tidak", asas:10, pdp:12, catatan:"Kaunseling/HEM"},
+{id:uid(), nama:"En. Ismail", posisi:"GPK Pentadbiran", guruKelas:"Tidak", asas:10, pdp:10, catatan:"Pentadbiran"},
+{id:uid(), nama:"Ustaz Khairi", posisi:"Guru Biasa", guruKelas:"Tidak", asas:0, pdp:26, catatan:"HEM/Setiausaha"}
+];
+DB.portfolio = [
+{id:uid(), nama:"Setiausaha Mesyuarat Pengurusan", kategori:"Pentadbiran", jenis:"Setiausaha", mata:10, larangan:"Elak Guru Kelas", catatan:"Pengurusan Induk"},
+{id:uid(), nama:"Guru Media (TVPSS)", kategori:"Pentadbiran", jenis:"Penyelaras", mata:12, larangan:"", catatan:"TVPSS/Publisiti"},
+{id:uid(), nama:"Publisiti & Dokumentasi (TVPSS)", kategori:"Pentadbiran", jenis:"Ketua/Jurutugas Utama", mata:8, larangan:"", catatan:"Promosi/TVPSS"},
+{id:uid(), nama:"Setiausaha Kurikulum", kategori:"Kurikulum", jenis:"Setiausaha", mata:10, larangan:"Elak Guru Kelas", catatan:"Mesyuarat Kurikulum"},
+{id:uid(), nama:"Guru Data", kategori:"Kurikulum", jenis:"Penyelaras", mata:12, larangan:"Elak Guru Kelas", catatan:"EMIS/MOIES/PBD"},
+{id:uid(), nama:"PBD & Data Akademik", kategori:"Kurikulum", jenis:"Penyelaras", mata:12, larangan:"Elak Guru Kelas", catatan:"Analitik PBD"},
+{id:uid(), nama:"Setiausaha HEM", kategori:"HEM", jenis:"Setiausaha", mata:10, larangan:"Elak Guru Kelas", catatan:"Fail/Minut HEM"},
+{id:uid(), nama:"Kebajikan Murid (RMT·KWAMP·BAP·Biasiswa)", kategori:"HEM", jenis:"Penyelaras", mata:12, larangan:"Elak Guru Kelas", catatan:"Gabung bantuan"},
+{id:uid(), nama:"SPBT & Buku Aktiviti", kategori:"HEM", jenis:"Setiausaha", mata:10, larangan:"Elak Guru Kelas", catatan:"Logistik & jual beli BA"},
+{id:uid(), nama:"Guru Disiplin Sekolah", kategori:"HEM", jenis:"Penyelaras", mata:12, larangan:"Elak Guru Kelas", catatan:"Kes disiplin/SSDM"},
+{id:uid(), nama:"Setiausaha Kokurikulum", kategori:"Kokurikulum", jenis:"Setiausaha", mata:10, larangan:"Elak Guru Kelas", catatan:"Minut & dokumentasi koko"},
+{id:uid(), nama:"PAJSK & Rekod Unit Beruniform", kategori:"Kokurikulum", jenis:"Penyelaras", mata:12, larangan:"Elak Guru Kelas", catatan:"Markah & profil"},
+{id:uid(), nama:"Sukan & Kelab / Persatuan", kategori:"Kokurikulum", jenis:"AJK/Sokongan", mata:5, larangan:"", catatan:"Operasi aktiviti"}
+];
+DB.tugasan = [];
+log("Data contoh dimuatkan (sasaran 40 / 50 jika PdP<19).");
+}
+
+/* ===== Kiraan & Status ===== */
+function capTarget(g){ return (Number(g.pdp||0) < 19) ? TARGET_LOW_PDP : TARGET_NORMAL; }
+function sumBeban(gid){
+const g = DB.guru.find(x=>x.id===gid); if(!g) return 0;
+const asas = Number(g.asas||0);
+const assign = DB.tugasan.filter(t=>t.gid===gid).map(t=> DB.portfolio.find(p=>p.id===t.pid)?.mata || 0).reduce((a,b)=>a+b,0);
+return asas + assign;
+}
+function statusColor(total, g){
+const tgt = capTarget(g);
+if(total < (tgt - TOL)) return "st-yellow";
+if(total > (tgt + TOL)) return "st-red";
+return "st-green";
+}
+function suitable(g, p){
+if(p.larangan==="Elak Guru Kelas" && g.guruKelas==="Ya") return false;
+if(p.larangan==="Elak GPK" && g.posisi.startsWith("GPK")) return false;
+const berat = p.jenis==="Penyelaras" || p.jenis==="Setiausaha";
+if(berat && g.guruKelas==="Ya") return false;
+if(berat || HOT_NAMES.test(p.nama)){
+if(hasHot(g.id) && sumBeban(g.id)>=capTarget(g)-TOL) return false;
+}
+return true;
+}
+function hasHot(gid){
+return DB.tugasan.filter(t=>t.gid===gid)
+.map(t=> DB.portfolio.find(p=>p.id===t.pid))
+.some(p=> p && (p.jenis==="Penyelaras" || p.jenis==="Setiausaha" || HOT_NAMES.test(p.nama)));
+}
+
+/* ===== Auto MATA (cadangan) ===== */
+function suggestMata(port){
+const j = port.jenis || el('#pJenis')?.value || "AJK/Sokongan";
+let base = JENIS_DEFAULT_WEIGHT[j] ?? 5;
+const nama = (port.nama||"").toLowerCase();
+const kat = (port.kategori||"").toLowerCase();
+
+// Penalaan ikut bidang
+if(/data|pbd|emis|moies/.test(nama)) base = 12;
+if(/disiplin|pengawas/.test(nama)) base = Math.max(base,12);
+if(/media|tvpss|publisiti|dokumentasi/.test(nama)) base = Math.max(base,12);
+if(/spbt|buku aktiviti/.test(nama)) base = Math.max(base,10);
+if(/kebajikan|rmt|kwamp|bap|biasiswa/.test(nama)) base = Math.max(base,12);
+if(kat==="kokurikulum" && j==="AJK/Sokongan") base = 5;
+
+return base;
+}
+
+/* ===== Render ===== */
+function render(){
+// KPI
+const nGuru = DB.guru.length;
+const totals = DB.guru.map(g=>sumBeban(g.id));
+const avg = totals.length? (totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1):0;
+let hijau=0, kuning=0, merah=0;
+DB.guru.forEach(g=>{
+const t=sumBeban(g.id), tgt=capTarget(g);
+if(t < tgt - TOL) kuning++;
+else if(t > tgt + TOL) merah++;
+else hijau++;
+});
+const belum = DB.portfolio.filter(p=>!DB.tugasan.find(t=>t.pid===p.id)).length;
+
+el('#kpiGuru').textContent = nGuru;
+el('#kpiAvg').textContent = avg;
+el('#kpiHVM').textContent = `${hijau} / ${kuning} / ${merah}`;
+el('#kpiBelum').textContent = belum;
+
+// Guru table
+const tbG = el('#tblGuru tbody'); tbG.innerHTML="";
+DB.guru.forEach(g=>{
+const tr = document.createElement('tr');
+const total = sumBeban(g.id);
+const tgt = capTarget(g);
+tr.innerHTML = `
+<td>${g.nama}</td>
+<td>${g.posisi}</td>
+<td>${g.guruKelas}</td>
+<td>${g.pdp??""}</td>
+<td>${Number(g.asas||0)}</td>
+<td>${total} <small class="muted">/ sasaran ${tgt}</small></td>
+<td class="status ${statusColor(total,g)}">${total < tgt - TOL ? "Kuning" : total > tgt + TOL ? "Merah" : "Hijau"}</td>
+<td>
+<button data-act="edit" data-id="${g.id}">Edit</button>
+<button data-act="del" data-id="${g.id}">Buang</button>
+<button data-act="lihat" data-id="${g.id}">Lihat Tugasan</button>
+<button data-act="slip" data-id="${g.id}">Slip & Surat</button>
+</td>`;
+tbG.appendChild(tr);
+});
+
+// Portfolio table
+const cat = el('#filterCat').value;
+const tbP = el('#tblPortfolio tbody'); tbP.innerHTML="";
+DB.portfolio.filter(p=>!cat || p.kategori===cat).forEach(p=>{
+const tr = document.createElement('tr'); tr.dataset.pid = p.id;
+const assigned = DB.tugasan.find(t=>t.pid===p.id);
+tr.innerHTML = `
+<td>${p.nama}</td>
+<td><span class="tag cat-${p.kategori}">${p.kategori}</span></td>
+<td>${p.jenis}</td>
+<td>${p.mata}</td>
+<td>${assigned? (DB.guru.find(g=>g.id===assigned.gid)?.nama || "—") : "—"}</td>
+<td>
+${assigned? `<button data-act="nyah" data-id="${p.id}">Nyah-tugas</button>`:""}
+<button data-act="cadang" data-id="${p.id}">Cadang</button>
+<button data-act="editP" data-id="${p.id}">Edit</button>
+<button data-act="delP" data-id="${p.id}">Buang</button>
+</td>`;
+tbP.appendChild(tr);
+});
+
+save();
+}
+
+/* ===== Dialog Guru ===== */
+const dlgGuru = el('#dlgGuru');
+el('#btnAddGuru').onclick = ()=> openGuru();
+function openGuru(gid){
+const g = DB.guru.find(x=>x.id===gid);
+el('#titleGuru').textContent = g? "Edit Guru":"Tambah Guru";
+el('#gNama').value = g?.nama || "";
+el('#gPos').value = g?.posisi || "Guru Biasa";
+el('#gKelas').value = g?.guruKelas || "Tidak";
+el('#gPdP').value = g?.pdp ?? "";
+el('#gAsas').value = g?.asas ?? ((POS_BASE[g?.posisi||"Guru Biasa"]||0) + ((g?.guruKelas==="Ya")?15:0));
+el('#gCatatan').value = g?.catatan || "";
+dlgGuru.dataset.id = gid || "";
+dlgGuru.showModal();
+}
+function refreshAsas(){
+const base = POS_BASE[el('#gPos').value] || 0;
+el('#gAsas').value = base + (el('#gKelas').value==="Ya"?15:0);
+}
+el('#gPos').addEventListener('change',refreshAsas);
+el('#gKelas').addEventListener('change',refreshAsas);
+el('#gSave').onclick = ()=>{
+const id = dlgGuru.dataset.id || uid();
+const rec = {
+id, nama:el('#gNama').value.trim(),
+posisi:el('#gPos').value,
+guruKelas:el('#gKelas').value,
+pdp:Number(el('#gPdP').value||0),
+asas:Number(el('#gAsas').value||0),
+catatan:el('#gCatatan').value.trim()
+};
+if(!rec.nama){ alert("Nama diperlukan"); return; }
+const idx = DB.guru.findIndex(x=>x.id===id);
+if(idx>-1) DB.guru[idx]=rec; else DB.guru.push(rec);
+dlgGuru.close(); log(`✔️ Simpan guru: ${rec.nama}`); render();
+};
+el('#tblGuru').addEventListener('click',e=>{
+const btn = e.target.closest('button'); if(!btn) return;
+const gid = btn.dataset.id; const act = btn.dataset.act;
+if(act==="edit") openGuru(gid);
+if(act==="del"){
+if(!confirm("Padam guru & semua tugasan berkaitan?")) return;
+DB.tugasan = DB.tugasan.filter(t=>t.gid!==gid);
+DB.guru = DB.guru.filter(g=>g.id!==gid);
+render();
+}
+if(act==="lihat"){
+const g = DB.guru.find(x=>x.id===gid);
+const list = DB.tugasan.filter(t=>t.gid===gid).map(t=> DB.portfolio.find(p=>p.id===t.pid)?.nama);
+alert(`Tugasan ${g.nama}:\n- ` + (list.join("\n- ") || "Tiada"));
+}
+if(act==="slip") printSlip(gid);
+});
+
+/* ===== Dialog Portfolio ===== */
+const dlgPort = el('#dlgPort');
+el('#btnAddPortfolio').onclick = ()=> openPortfolio();
+function openPortfolio(pid){
+const p = DB.portfolio.find(x=>x.id===pid);
+el('#titlePort').textContent = p? "Edit Portfolio":"Tambah Portfolio";
+el('#pNama').value = p?.nama || "";
+el('#pKategori').value = p?.kategori || "Pentadbiran";
+el('#pJenis').value = p?.jenis || "Penyelaras";
+el('#pMata').value = p?.mata ?? JENIS_DEFAULT_WEIGHT[el('#pJenis').value] ?? 10;
+el('#pLarangan').value = p?.larangan || "";
+el('#pCatatan').value = p?.catatan || "";
+dlgPort.dataset.id = pid || "";
+dlgPort.showModal();
+}
+function doAutoMata(){
+const rec = {
+nama: el('#pNama').value,
+kategori: el('#pKategori').value,
+jenis: el('#pJenis').value
+};
+el('#pMata').value = suggestMata(rec);
+}
+el('#pJenis').addEventListener('change',()=>{ el('#pMata').value = JENIS_DEFAULT_WEIGHT[el('#pJenis').value] ?? 10; });
+el('#pKategori').addEventListener('change',doAutoMata);
+el('#pNama').addEventListener('input',doAutoMata);
+el('#pAutoMata').onclick = doAutoMata;
+el('#pSave').onclick = ()=>{
+const id = dlgPort.dataset.id || uid();
+const rec = {
+id,
+nama:el('#pNama').value.trim(),
+kategori:el('#pKategori').value,
+jenis:el('#pJenis').value,
+mata:Number(el('#pMata').value||0),
+larangan:el('#pLarangan').value,
+catatan:el('#pCatatan').value.trim()
+};
+if(!rec.nama){ alert("Nama portfolio diperlukan"); return; }
+const idx = DB.portfolio.findIndex(x=>x.id===id);
+if(idx>-1) DB.portfolio[idx]=rec; else DB.portfolio.push(rec);
+dlgPort.close(); log(`🗂️ Simpan portfolio: ${rec.nama}`); render();
+};
+/* tindakan pada jadual portfolio */
+el('#tblPortfolio').addEventListener('click',e=>{
+const btn = e.target.closest('button'); if(!btn) return;
+const pid = btn.dataset.id; const act = btn.dataset.act;
+if(act==="cadang") cadangUntuk(pid);
+if(act==="nyah"){ DB.tugasan = DB.tugasan.filter(t=>t.pid!==pid); log("↩️ Nyah-tugas portfolio."); render(); }
+if(act==="editP") openPortfolio(pid);
+if(act==="delP"){
+if(!confirm("Padam portfolio ini?")) return;
+DB.tugasan = DB.tugasan.filter(t=>t.pid!==pid);
+DB.portfolio = DB.portfolio.filter(p=>p.id!==pid);
+render();
+}
+});
+el('#filterCat').addEventListener('change', render);
+
+/* ===== Cadangan & Auto-Agih ===== */
+const dlgCadang = el('#dlgCadang');
+function skorKesesuaian(g, p){
+let skor = 0;
+const total = sumBeban(g.id);
+const tgt = capTarget(g);
+const ruang = Math.max(0, (tgt + TOL) - total); // lebih ruang → skor naik
+skor += Math.min(ruang, 25);
+if((g.catatan||"").toLowerCase().includes("ict") && /tvpss|dokumentasi|publisiti/i.test(p.nama)) skor += 6;
+if((g.catatan||"").toLowerCase().includes("hem") && /RMT|KWAMP|SPBT|Disiplin|Sahsiah|Kebajikan/i.test(p.nama)) skor += 6;
+if(g.posisi.startsWith("GPK") && p.kategori==="Pentadbiran") skor += 4;
+if(!suitable(g,p)) skor -= 100;
+if(hasHot(g.id) && (p.jenis==="Penyelaras" || p.jenis==="Setiausaha" || HOT_NAMES.test(p.nama))) skor -= 40;
+const after = total + p.mata;
+if(after >= tgt - TOL && after <= tgt + TOL) skor += 8;
+return skor;
+}
+function cadangUntuk(pid){
+const p = DB.portfolio.find(x=>x.id===pid); if(!p) return;
+const calon = DB.guru.map(g=>({g, skor: skorKesesuaian(g,p), total: sumBeban(g.id)}))
+.sort((a,b)=> b.skor - a.skor).slice(0,6);
+const wrap = document.createElement('div');
+calon.forEach(c=>{
+const btn = document.createElement('button');
+btn.textContent = `Pilih: ${c.g.nama} (skor ${c.skor}, jumlah ${c.total}→${c.total+p.mata}, sasaran ${capTarget(c.g)})`;
+btn.onclick = ()=>{
+DB.tugasan = DB.tugasan.filter(t=>t.pid!==p.id);
+DB.tugasan.push({pid:p.id, gid:c.g.id});
+dlgCadang.close(); log(`✅ Tugaskan "${p.nama}" → ${c.g.nama}`); render();
+};
+wrap.appendChild(btn);
+});
+el('#cadangList').innerHTML="";
+el('#cadangList').appendChild(wrap);
+dlgCadang.showModal();
+}
+el('#btnCadangTerpilih').onclick = ()=>{
+const tr = document.querySelector('#tblPortfolio tbody tr.selected');
+if(!tr){ alert("Sila klik satu baris portfolio untuk memilih."); return; }
+cadangUntuk(tr.dataset.pid);
+};
+el('#tblPortfolio').addEventListener('click',e=>{
+const tr = e.target.closest('tr'); if(!tr) return;
+els('#tblPortfolio tbody tr').forEach(x=>x.classList.remove('selected'));
+tr.classList.add('selected');
+});
+function autoPadanSemua(){
+const kosong = DB.portfolio.filter(p=>!DB.tugasan.find(t=>t.pid===p.id));
+let berjaya=0;
+kosong.forEach(p=>{
+const cal = DB.guru.map(g=>({g, skor:skorKesesuaian(g,p)})).sort((a,b)=>b.skor-a.skor)[0];
+if(cal && cal.skor>-50){ DB.tugasan.push({pid:p.id, gid:cal.g.id}); berjaya++; }
+});
+log(`⚡ Auto-isi: ${berjaya}/${kosong.length} portfolio dipadankan.`);
+render();
+}
+el('#btnPadanMass').onclick = autoPadanSemua;
+el('#btnAutoCadang').onclick = autoPadanSemua;
+
+/* ===== Import/Export/CSV/Reset (termasuk Template) ===== */
+el('#btnExport').onclick = ()=>{
+const blob = new Blob([JSON.stringify(DB,null,2)], {type:"application/json"});
+const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "agihan-tugas.json"; a.click();
+};
+el('#btnImport').onclick = ()=>{
+const inp = document.createElement('input'); inp.type="file"; inp.accept=".json,application/json";
+inp.onchange = async ()=> { const txt = await inp.files[0].text(); try{ DB = JSON.parse(txt); log("⬆️ Import JSON berjaya."); render(); } catch(e){ alert("Fail tidak sah"); } };
+inp.click();
+};
+el('#btnCSV').onclick = ()=>{
+const rows = [["Portfolio","Kategori","Jenis","Berat","Nama Guru"]];
+DB.portfolio.forEach(p=>{
+const t = DB.tugasan.find(x=>x.pid===p.id);
+const g = t? DB.guru.find(y=>y.id===t.gid)?.nama : "";
+rows.push([p.nama,p.kategori,p.jenis,String(p.mata),g||""]);
+});
+const csv = rows.map(r=>r.map(x=>`"${(x||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+const blob = new Blob([csv],{type:"text/csv"});
+const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "agihan-tugas.csv"; a.click();
+};
+el('#btnReset').onclick = ()=>{
+if(!confirm("Padam & muatkan data contoh semula?")) return;
+localStorage.removeItem('agihanDB'); DB={...DB, guru:[],portfolio:[],tugasan:[]}; seed(); render();
+};
+el('#btnGuruTemplate').onclick = ()=>{
+const rows = [["Nama","Posisi","GuruKelas","PdP","Asas","Catatan"],["Cikgu Contoh 1","Guru Biasa","Ya","27","","BM"],["Cikgu Contoh 2","GPK Kurikulum","Tidak","12","","Akademik"],["Cikgu Contoh 3","Guru Kaunseling","Tidak","24","","Kaunseling"]];
+const csv = rows.map(r=>r.map(x=>`"${(x||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+const blob = new Blob([csv],{type:"text/csv"}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "template_guru.csv"; a.click();
+};
+el('#btnImportGuru').onclick = ()=>{
+const inp = document.createElement('input'); inp.type="file"; inp.accept=".csv,text/csv";
+inp.onchange = async ()=>{
+const rows = parseCSV(await inp.files[0].text());
+if(!rows.length){ alert("CSV kosong"); return; }
+const h = rows[0].map(x=>x.trim().toLowerCase());
+const idx = {nama:h.indexOf("nama"),posisi:h.indexOf("posisi"),kel:h.indexOf("gurukelas"),pdp:h.indexOf("pdp"),asas:h.indexOf("asas"),cat:h.indexOf("catatan")};
+if(idx.nama<0 || idx.posisi<0 || idx.kel<0){ alert("Wajib: Nama, Posisi, GuruKelas"); return; }
+let tambah=0;
+rows.slice(1).forEach(r=>{
+const nama=(r[idx.nama]||"").trim(); if(!nama) return;
+const posisi=(r[idx.posisi]||"Guru Biasa").trim();
+const guruKelas=(/ya/i.test(r[idx.kel]||""))?"Ya":"Tidak";
+const pdp = Number(r[idx.pdp]||0);
+let asas = r[idx.asas]!==undefined && r[idx.asas]!=="" ? Number(r[idx.asas]) : null;
+if(isNaN(asas) || asas===null){ asas = (POS_BASE[posisi]||0) + (guruKelas==="Ya"?15:0); }
+const catatan=(r[idx.cat]||"").trim();
+DB.guru.push({id:uid(), nama, posisi, guruKelas, pdp, asas, catatan}); tambah++;
+});
+log(`⬆️ Import Guru CSV: ${tambah} rekod ditambah.`); render();
+};
+inp.click();
+};
+el('#btnPortTemplate').onclick = ()=>{
+const rows = [["Portfolio","Kategori","Jenis","Berat","Larangan","Catatan"],["Setiausaha Kurikulum","Kurikulum","Setiausaha","10","Elak Guru Kelas",""],["Setiausaha HEM","HEM","Setiausaha","10","Elak Guru Kelas",""],["Setiausaha Kokurikulum","Kokurikulum","Setiausaha","10","Elak Guru Kelas",""],["Guru Data","Kurikulum","Penyelaras","12","Elak Guru Kelas","MOIES/PBD"],["Guru Disiplin Sekolah","HEM","Penyelaras","12","Elak Guru Kelas","SSDM"],["Guru Media (TVPSS)","Pentadbiran","Penyelaras","12","","Publisiti/TVPSS"]];
+const csv = rows.map(r=>r.map(x=>`"${(x||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+const blob = new Blob([csv],{type:"text/csv"}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "template_portfolio.csv"; a.click();
+};
+el('#btnImportPort').onclick = ()=>{
+const inp = document.createElement('input'); inp.type="file"; inp.accept=".csv,text/csv";
+inp.onchange = async ()=>{
+const rows = parseCSV(await inp.files[0].text());
+if(!rows.length){ alert("CSV kosong"); return; }
+const h = rows[0].map(x=>x.trim().toLowerCase());
+const idx = {nama:h.indexOf("portfolio"),kat:h.indexOf("kategori"),jenis:h.indexOf("jenis"),berat:h.indexOf("berat"),larang:h.indexOf("larangan"),cat:h.indexOf("catatan")};
+if(idx.nama<0 || idx.kat<0 || idx.jenis<0 || idx.berat<0){ alert("Wajib: Portfolio,Kategori,Jenis,Berat"); return; }
+let tambah=0;
+rows.slice(1).forEach(r=>{
+const rec = {
+id:uid(),
+nama:(r[idx.nama]||"").trim(),
+kategori:(r[idx.kat]||"Pentadbiran").trim(),
+jenis:(r[idx.jenis]||"AJK/Sokongan").trim(),
+mata:Number(r[idx.berat]||0),
+larangan:(r[idx.larang]||"").trim(),
+catatan:(r[idx.cat]||"").trim()
+};
+if(!rec.nama) return;
+if(!rec.mata || rec.mata<=0) rec.mata = suggestMata(rec);
+DB.portfolio.push(rec); tambah++;
+});
+log(`⬆️ Import Portfolio CSV: ${tambah} rekod ditambah.`); render();
+};
+inp.click();
+};
+
+/* ===== Tetapan Sekolah ===== */
+const dlgSet = el('#dlgSet');
+el('#btnSettings').onclick = ()=> openSet();
+function openSet(){
+el('#sNama').value = DB.settings.sekolah||"";
+el('#sAlamat').value = DB.settings.alamat||"";
+el('#sGB').value = DB.settings.gb||"";
+el('#sTarikh').value = DB.settings.tarikh||new Date().toISOString().slice(0,10);
+dlgSet.showModal();
+}
+el('#sSave').onclick = ()=>{
+DB.settings.sekolah = el('#sNama').value.trim();
+DB.settings.alamat = el('#sAlamat').value.trim();
+DB.settings.gb = el('#sGB').value.trim();
+DB.settings.tarikh = el('#sTarikh').value;
+dlgSet.close(); save(); log("✔️ Tetapan sekolah disimpan.");
+};
+
+/* ===== Parser CSV ringkas ===== */
+function parseCSV(text){
+const rows=[]; let row=[], cur="", inQ=false;
+for(let i=0;i<text.length;i++){
+const c=text[i], n=text[i+1];
+if(inQ){
+if(c==='"' && n==='"'){ cur+='"'; i++; }
+else if(c==='"'){ inQ=false; }
+else cur+=c;
+}else{
+if(c==='"'){ inQ=true; }
+else if(c===','){ row.push(cur); cur=""; }
+else if(c==='\n' || c==='\r'){
+if(c==='\r' && n==='\n') i++;
+row.push(cur); rows.push(row); row=[]; cur="";
+}else cur+=c;
+}
+}
+if(cur!=="" || row.length) { row.push(cur); rows.push(row); }
+return rows.filter(r=>!(r.length===1 && r[0].trim()===""));
+}
+
+/* ===== Cetak Slip + Surat Lantikan ===== */
+function printSlip(gid){
+const g = DB.guru.find(x=>x.id===gid); if(!g) return;
+const assign = DB.tugasan.filter(t=>t.gid===gid).map(t=> DB.portfolio.find(p=>p.id===t.pid));
+const total = sumBeban(gid), tgt = capTarget(g);
+const html = `
+<div class="print-sheet">
+<div class="print-head">
+<h2>${DB.settings.sekolah}</h2>
+<div class="print-small">${DB.settings.alamat}</div>
+</div>
+
+<h3>Slip Portfolio Individu</h3>
+<div class="print-small">Nama: <b>${g.nama}</b> | Posisi: ${g.posisi} | Guru Kelas: ${g.guruKelas} | PdP: ${g.pdp||0} waktu/mg</div>
+<table class="print-table">
+<thead><tr><th>#</th><th>Portfolio</th><th>Kategori</th><th>Jenis</th><th>Mata</th></tr></thead>
+<tbody>
+${assign.map((p,i)=>`<tr><td>${i+1}</td><td>${p.nama}</td><td>${p.kategori}</td><td>${p.jenis}</td><td>${p.mata}</td></tr>`).join("") || `<tr><td colspan="5">Tiada portfolio ditugaskan</td></tr>`}
+<tr><td colspan="4" style="text-align:right"><b>Pemberatan Asas</b></td><td><b>${g.asas||0}</b></td></tr>
+<tr><td colspan="4" style="text-align:right"><b>Jumlah (Asas + Portfolio)</b></td><td><b>${total}</b></td></tr>
+<tr><td colspan="4" style="text-align:right">Sasaran (PdP ${g.pdp||0} waktu)</td><td>${tgt}</td></tr>
+</tbody>
+</table>
+
+<hr style="margin:16px 0">
+
+<h3>Surat Lantikan</h3>
+<div class="print-small">Ruj: Lantikan/Portfolio/${new Date().getFullYear()}</div>
+<p>Tuan/Puan <b>${g.nama}</b>,</p>
+<p>Dengan ini pihak ${DB.settings.sekolah} melantik tuan/puan untuk memegang portfolio berikut bagi tahun semasa:</p>
+<ol>${assign.map(p=>`<li>${p.nama} (${p.kategori} — ${p.jenis})</li>`).join("") || "<li>-</li>"}</ol>
+<p>Tempoh lantikan berkuat kuasa mulai <b>${formatTarikh(DB.settings.tarikh)}</b> sehingga dimaklumkan kemudian. Tuan/puan dikehendaki melaksanakan tugas dengan penuh amanah dan berasaskan garis panduan sekolah. Sasaran pemberatan portfolio tuan/puan adalah <b>${tgt}</b> mata (tidak termasuk 60 mata tugas hakiki PdP).</p>
+<br><br>
+<table style="width:100%"><tr>
+<td style="width:60%"></td>
+<td style="text-align:left">
+Yang benar,<br><br><br>
+<b>${DB.settings.gb}</b><br>
+Guru Besar<br>
+${DB.settings.sekolah}
+</td>
+</tr></table>
+</div>
+<style>
+body{background:#fff !important;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+${document.querySelector('style').innerHTML}
+</style>`;
+const w = window.open("", "_blank");
+w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Slip ${g.nama}</title></head><body>${html}</body></html>`);
+w.document.close();
+w.focus();
+w.print();
+}
+function formatTarikh(s){
+if(!s) return "-";
+const d = new Date(s);
+return d.toLocaleDateString('ms-MY',{day:'2-digit',month:'long',year:'numeric'});
+}
+
+/* ===== Init ===== */
+load(); render();
+</script>
+</body>
+</html>
